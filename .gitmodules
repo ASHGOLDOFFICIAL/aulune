@@ -1,0 +1,3 @@
+[submodule "autentigo"]
+	path = autentigo
+	url = https://github.com/ASHGOLDOFFICIAL/autentigo
