@@ -1,0 +1,5 @@
+:80 {
+	handle_path /autentigo/* {
+		reverse_proxy autentigo:{$AUTENTIGO_APP_PORT}
+	}
+}
