@@ -1,3 +1,6 @@
 [submodule "autentigo"]
 	path = autentigo
 	url = https://github.com/ASHGOLDOFFICIAL/autentigo
+[submodule "rajtigo"]
+	path = rajtigo
+	url = https://github.com/ASHGOLDOFFICIAL/rajtigo

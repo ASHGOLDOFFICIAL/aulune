@@ -2,4 +2,8 @@
 	handle_path /autentigo/* {
 		reverse_proxy autentigo:{$AUTENTIGO_APP_PORT}
 	}
+
+	handle_path /rajtigo/* {
+		reverse_proxy rajtigo:{$RAJTIGO_APP_PORT}
+	}
 }
