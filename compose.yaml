@@ -3,6 +3,9 @@ name: aulune
 services:
   caddy:
     image: docker.io/library/caddy:2.9-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       AUTENTIGO_APP_PORT: ${AUTENTIGO_APP_PORT}
       RAJTIGO_APP_PORT: ${RAJTIGO_APP_PORT}
@@ -21,7 +24,8 @@ services:
     build:
       context: ./autentigo
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
       APP_PORT: ${AUTENTIGO_APP_PORT}
       JWT_ISSUER: ${AUTENTIGO_JWT_ISSUER}
@@ -44,7 +48,8 @@ services:
     build:
       context: ./rajtigo
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
       APP_PORT: ${RAJTIGO_APP_PORT}
       JWT_ISSUER: ${AUTENTIGO_JWT_ISSUER}
@@ -72,6 +77,20 @@ services:
       RAJTIGO_POSTGRES_USER: ${RAJTIGO_POSTGRES_USER}
       RAJTIGO_POSTGRES_PASSWORD: ${RAJTIGO_POSTGRES_PASSWORD}
       RAJTIGO_POSTGRES_DB: ${RAJTIGO_POSTGRES_DB}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        # TCP skips the temporary socket-only server used by the init scripts.
+        - >-
+          PGPASSWORD="$$AUTENTIGO_POSTGRES_PASSWORD"
+          psql -X -w -h 127.0.0.1 -U "$$AUTENTIGO_POSTGRES_USER"
+          -d "$$AUTENTIGO_POSTGRES_DB" -c 'SELECT 1' > /dev/null &&
+          PGPASSWORD="$$RAJTIGO_POSTGRES_PASSWORD"
+          psql -X -w -h 127.0.0.1 -U "$$RAJTIGO_POSTGRES_USER"
+          -d "$$RAJTIGO_POSTGRES_DB" -c 'SELECT 1' > /dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 24
     networks:
       - postgres
     ports:
