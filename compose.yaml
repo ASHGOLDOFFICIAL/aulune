@@ -9,6 +9,7 @@ services:
     environment:
       AUTENTIGO_APP_PORT: ${AUTENTIGO_APP_PORT}
       RAJTIGO_APP_PORT: ${RAJTIGO_APP_PORT}
+      KUTIMO_APP_PORT: ${KUTIMO_PORT}
     networks:
       - web
     ports:
@@ -93,8 +94,6 @@ services:
     networks:
       - web
       - postgres
-    ports:
-      - ${KUTIMO_HOST_BIND}:${KUTIMO_HOST_PORT}:${KUTIMO_PORT}
     restart: always
 
   postgres:

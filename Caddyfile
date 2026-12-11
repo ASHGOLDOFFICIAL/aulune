@@ -1,9 +1,22 @@
+{
+	servers {
+		protocols h1 h2 h2c
+	}
+}
+
 :80 {
-	handle_path /autentigo/* {
+	@autentigo host autentigo.localhost
+	handle @autentigo {
 		reverse_proxy autentigo:{$AUTENTIGO_APP_PORT}
 	}
 
-	handle_path /rajtigo/* {
+	@rajtigo host rajtigo.localhost
+	handle @rajtigo {
 		reverse_proxy rajtigo:{$RAJTIGO_APP_PORT}
+	}
+
+	@kutimo host kutimo.localhost
+	handle @kutimo {
+		reverse_proxy h2c://kutimo:{$KUTIMO_APP_PORT}
 	}
 }
