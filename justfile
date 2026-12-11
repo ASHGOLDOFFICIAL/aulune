@@ -5,7 +5,7 @@ up:
     podman-compose up -d postgres rabbitmq
     podman-compose build premio kutimo metric-publisher
     podman-compose run --rm -T --no-deps premio migrate up
-    podman-compose run --rm -T --no-deps premio-provision
+    podman-compose --profile tools run --rm -T --no-deps premio-provision
     podman-compose up -d
 
 init-db:
@@ -19,7 +19,7 @@ migrate-premio:
     podman-compose run --rm -T --no-deps premio migrate up
 
 provision-premio:
-    podman-compose run --rm -T --no-deps premio-provision
+    podman-compose --profile tools run --rm -T --no-deps premio-provision
 
 down:
     podman-compose down

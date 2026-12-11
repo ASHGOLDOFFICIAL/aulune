@@ -169,12 +169,32 @@ services:
 
   rabbitmq:
     image: docker.io/library/rabbitmq:4.1
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        chown rabbitmq:rabbitmq /var/lib/rabbitmq
+        chmod 0700 /var/lib/rabbitmq
+        gosu rabbitmq sh -ec '
+          cookie=/var/lib/rabbitmq/.erlang.cookie
+          if [ ! -e "$$cookie" ]; then
+            umask 077
+            cat /proc/sys/kernel/random/uuid > "$$cookie"
+            chmod 0400 "$$cookie"
+          fi
+        '
+        exec docker-entrypoint.sh rabbitmq-server
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     networks:
       - broker
     restart: always
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   postgres:
     image: docker.io/library/postgres:17.5-alpine3.22
@@ -205,7 +225,10 @@ services:
           -d "$$RAJTIGO_POSTGRES_DB" -c 'SELECT 1' > /dev/null &&
           PGPASSWORD="$$KUTIMO_POSTGRES_PASSWORD"
           psql -X -w -h 127.0.0.1 -U "$$KUTIMO_POSTGRES_USER"
-          -d "$$KUTIMO_POSTGRES_DB" -c 'SELECT 1' > /dev/null
+          -d "$$KUTIMO_POSTGRES_DB" -c 'SELECT 1' > /dev/null &&
+          PGPASSWORD="$$PREMIO_POSTGRES_PASSWORD"
+          psql -X -w -h 127.0.0.1 -U "$$PREMIO_POSTGRES_USER"
+          -d "$$PREMIO_POSTGRES_DB" -c 'SELECT 1' > /dev/null
       interval: 5s
       timeout: 5s
       retries: 24
@@ -222,6 +245,8 @@ networks:
   web:
     driver: bridge
   postgres:
+    driver: bridge
+  broker:
     driver: bridge
 
 volumes:
