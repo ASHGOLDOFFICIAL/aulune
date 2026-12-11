@@ -4,3 +4,6 @@
 [submodule "rajtigo"]
 	path = rajtigo
 	url = https://github.com/ASHGOLDOFFICIAL/rajtigo
+[submodule "kutimo"]
+	path = kutimo
+	url = git@github.com:ASHGOLDOFFICIAL/kutimo.git

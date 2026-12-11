@@ -67,6 +67,36 @@ services:
       - postgres
     restart: always
 
+  kutimo:
+    build:
+      context: ./kutimo
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rajtigo:
+        condition: service_started
+    environment:
+      GRPC_HOST: ${KUTIMO_HOST}
+      GRPC_PORT: ${KUTIMO_PORT}
+      DATABASE_HOST: postgres
+      DATABASE_PORT: ${POSTGRES_PORT}
+      DATABASE_NAME: ${KUTIMO_POSTGRES_DB}
+      DATABASE_USER: ${KUTIMO_POSTGRES_USER}
+      DATABASE_PASSWORD: ${KUTIMO_POSTGRES_PASSWORD}
+      AUTH_ALGORITHM: ES256
+      AUTH_ISSUER: ${AUTENTIGO_JWT_ISSUER}
+      AUTH_ACCESS_PUBLIC_KEY_PEM: ${AUTENTIGO_JWT_PUBLIC_KEY_PEM}
+      RAJTIGO_BASE_URL: http://rajtigo:${RAJTIGO_APP_PORT}/v1
+      RAJTIGO_ACTIVITY_TEMPLATES_PERMISSION: ${KUTIMO_ACTIVITY_TEMPLATES_PERMISSION}
+      RAJTIGO_CATEGORIES_PERMISSION: ${KUTIMO_CATEGORIES_PERMISSION}
+      RAJTIGO_HABIT_TEMPLATES_PERMISSION: ${KUTIMO_HABIT_TEMPLATES_PERMISSION}
+    networks:
+      - web
+      - postgres
+    ports:
+      - ${KUTIMO_HOST_BIND}:${KUTIMO_HOST_PORT}:${KUTIMO_PORT}
+    restart: always
+
   postgres:
     image: docker.io/library/postgres:17.5-alpine3.22
     environment:
@@ -77,6 +107,9 @@ services:
       RAJTIGO_POSTGRES_USER: ${RAJTIGO_POSTGRES_USER}
       RAJTIGO_POSTGRES_PASSWORD: ${RAJTIGO_POSTGRES_PASSWORD}
       RAJTIGO_POSTGRES_DB: ${RAJTIGO_POSTGRES_DB}
+      KUTIMO_POSTGRES_USER: ${KUTIMO_POSTGRES_USER}
+      KUTIMO_POSTGRES_PASSWORD: ${KUTIMO_POSTGRES_PASSWORD}
+      KUTIMO_POSTGRES_DB: ${KUTIMO_POSTGRES_DB}
     healthcheck:
       test:
         - CMD-SHELL
@@ -87,7 +120,10 @@ services:
           -d "$$AUTENTIGO_POSTGRES_DB" -c 'SELECT 1' > /dev/null &&
           PGPASSWORD="$$RAJTIGO_POSTGRES_PASSWORD"
           psql -X -w -h 127.0.0.1 -U "$$RAJTIGO_POSTGRES_USER"
-          -d "$$RAJTIGO_POSTGRES_DB" -c 'SELECT 1' > /dev/null
+          -d "$$RAJTIGO_POSTGRES_DB" -c 'SELECT 1' > /dev/null &&
+          PGPASSWORD="$$KUTIMO_POSTGRES_PASSWORD"
+          psql -X -w -h 127.0.0.1 -U "$$KUTIMO_POSTGRES_USER"
+          -d "$$KUTIMO_POSTGRES_DB" -c 'SELECT 1' > /dev/null
       interval: 5s
       timeout: 5s
       retries: 24
