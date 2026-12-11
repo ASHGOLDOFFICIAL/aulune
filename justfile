@@ -2,6 +2,10 @@ default:
     @just --list
 
 up:
+    podman-compose up -d postgres rabbitmq
+    podman-compose build premio kutimo metric-publisher
+    podman-compose run --rm -T --no-deps premio migrate up
+    podman-compose run --rm -T --no-deps premio-provision
     podman-compose up -d
 
 init-db:
@@ -10,6 +14,12 @@ init-db:
 
 migrate-kutimo:
     podman-compose run --rm -T kutimo alembic upgrade head
+
+migrate-premio:
+    podman-compose run --rm -T --no-deps premio migrate up
+
+provision-premio:
+    podman-compose run --rm -T --no-deps premio-provision
 
 down:
     podman-compose down
@@ -22,3 +32,6 @@ logs *args:
 
 build *args:
     podman-compose build {{args}}
+
+up-infra:
+    podman-compose up -d postgres rabbitmq

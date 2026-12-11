@@ -19,4 +19,9 @@
 	handle @kutimo {
 		reverse_proxy h2c://kutimo:{$KUTIMO_APP_PORT}
 	}
+
+	@premio host premio.localhost
+	handle @premio {
+		reverse_proxy h2c://premio:{$PREMIO_APP_PORT}
+	}
 }

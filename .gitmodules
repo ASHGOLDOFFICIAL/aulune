@@ -7,3 +7,6 @@
 [submodule "kutimo"]
 	path = kutimo
 	url = https://github.com:ASHGOLDOFFICIAL/kutimo
+[submodule "premio"]
+	path = premio
+	url = https://github.com/ASHGOLDOFFICIAL/premio
