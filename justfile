@@ -5,8 +5,7 @@ up:
     podman-compose up -d
 
 init-db:
-    podman-compose up -d postgres
-    timeout 30 podman-compose exec -T postgres sh -c 'until pg_isready -h 127.0.0.1 -q; do sleep 1; done'
+    podman-compose up -d --wait postgres
     podman-compose exec -T postgres sh /docker-entrypoint-initdb.d/init-db.sh
 
 migrate-kutimo:

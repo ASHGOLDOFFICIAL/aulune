@@ -22,6 +22,7 @@ services:
       - caddy_config:/config
 
   autentigo:
+    image: localhost/aulune_autentigo:latest
     build:
       context: ./autentigo
     depends_on:
@@ -32,7 +33,7 @@ services:
       JWT_ISSUER: ${AUTENTIGO_JWT_ISSUER}
       JWT_PRIVATE_KEY_PEM: ${AUTENTIGO_JWT_PRIVATE_KEY_PEM}
       JWT_PUBLIC_KEY_PEM: ${AUTENTIGO_JWT_PUBLIC_KEY_PEM}
-      POSTGRES_URL: jdbc:postgresql://postgres:${POSTGRES_PORT}/${AUTENTIGO_POSTGRES_DB}
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/${AUTENTIGO_POSTGRES_DB}
       POSTGRES_USER: ${AUTENTIGO_POSTGRES_USER}
       POSTGRES_PASSWORD: ${AUTENTIGO_POSTGRES_PASSWORD}
       SMTP_HOST: ${AUTENTIGO_SMTP_HOST}
@@ -46,6 +47,7 @@ services:
     restart: always
 
   rajtigo:
+    image: localhost/aulune_rajtigo:latest
     build:
       context: ./rajtigo
     depends_on:
@@ -69,6 +71,7 @@ services:
     restart: always
 
   kutimo:
+    image: localhost/aulune_kutimo:latest
     build:
       context: ./kutimo
     depends_on:
@@ -80,7 +83,7 @@ services:
       GRPC_HOST: ${KUTIMO_HOST}
       GRPC_PORT: ${KUTIMO_PORT}
       DATABASE_HOST: postgres
-      DATABASE_PORT: ${POSTGRES_PORT}
+      DATABASE_PORT: 5432
       DATABASE_NAME: ${KUTIMO_POSTGRES_DB}
       DATABASE_USER: ${KUTIMO_POSTGRES_USER}
       DATABASE_PASSWORD: ${KUTIMO_POSTGRES_PASSWORD}
@@ -129,7 +132,7 @@ services:
     networks:
       - postgres
     ports:
-      - ${POSTGRES_PORT}:${POSTGRES_PORT}
+      - ${POSTGRES_HOST_PORT}:5432
     restart: always
     volumes:
       - pgdata:/var/lib/postgresql/data
